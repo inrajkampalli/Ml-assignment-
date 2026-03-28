@@ -1,0 +1,29 @@
+# ─── Base image ────────────────────────────────────────────────────────────────
+FROM python:3.9-slim
+
+# Prevent .pyc files and enable unbuffered stdout/stderr
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# ─── Working directory ─────────────────────────────────────────────────────────
+WORKDIR /app
+
+# ─── Install dependencies ──────────────────────────────────────────────────────
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# ─── Copy application and default data ────────────────────────────────────────
+COPY run.py        .
+COPY data.csv      .
+COPY config.yaml   .
+
+# ─── Create default output directory ─────────────────────────────────────────
+RUN mkdir -p /app/output
+
+# ─── Default entrypoint ────────────────────────────────────────────────────────
+# Prints the final metrics JSON to stdout.
+# Override any argument via `docker run ... --input /custom/data.csv` etc.
+ENTRYPOINT ["python", "run.py"]
+CMD ["--input", "/app/data.csv", \
+     "--config", "/app/config.yaml", \
+     "--output", "/app/output"]
